@@ -102,13 +102,16 @@ def test_bms_laadlimiet_boven_omvormer_telt_niet():
     assert planner.make_plan(_input())["plan_quarters"] == r["plan_quarters"]
 
 
-def test_plan_bands_volgt_actiewissels():
+def test_plan_bands_volgt_actiewissels_en_middernacht():
     r = planner.make_plan(_input())
     pq, pb = r["plan_quarters"], r["plan_bands"]
-    wissels = [i for i in range(len(pq)) if i == 0 or pq[i][1] != pq[i - 1][1]]
-    assert len(pb) == len(wissels) + 1
-    for b, i in zip(pb, wissels):
+    punten = [i for i in range(len(pq))
+              if i == 0 or pq[i][1] != pq[i - 1][1] or pq[i][0][11:16] == "00:00"]
+    assert len(pb) == len(punten) + 1
+    assert any(pq[i][0][11:16] == "00:00" for i in punten)
+    for b, i in zip(pb, punten):
         assert b["time"] == pq[i][0] and b[pq[i][1]] == 1
         assert sum(b[a] for a in ("charge", "discharge", "hold", "balance")) == 1
+        assert b["soc"] == (r["soc_now"] if i == 0 else pq[i - 1][2])
     assert sum(pb[-1][a] for a in ("charge", "discharge", "hold", "balance")) == 0
-    assert pb[-1]["time"] == r["horizon_until"]
+    assert pb[-1]["time"] == r["horizon_until"] and pb[-1]["soc"] == pq[-1][2]

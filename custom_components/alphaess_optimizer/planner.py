@@ -138,14 +138,16 @@ def make_plan(inp: PlanInput) -> dict:
     plan_q = [[series[i][0].isoformat(), ACTIONS[acts[i]], round(100 * plan["soc"][i] / cap, 1),
                round(buy[i], 4)] for i in range(len(series))]
 
-    # The same plan as numbers, one point per change of action, for charts without JavaScript
-    # (e.g. a step graph): 0/1 per action and the SoC at the end of that quarter. The last point
-    # marks the end of the horizon with everything at 0.
+    # The same plan as numbers, for charts without JavaScript (e.g. a step graph): a point at each
+    # change of action and at each midnight (a one-day chart draws no segment to a point outside
+    # its window). 0/1 per action; soc is the SoC at the start of that quarter. The last point
+    # marks the end of the horizon with everything at 0 and the final SoC.
     plan_bands = []
     for i, q in enumerate(plan_q):
-        if i == 0 or q[1] != plan_q[i - 1][1]:
+        st = series[i][0]
+        if i == 0 or q[1] != plan_q[i - 1][1] or (st.hour == 0 and st.minute == 0):
             plan_bands.append({"time": q[0], **{n: int(q[1] == n) for n in ACTIONS.values()},
-                               "soc": q[2]})
+                               "soc": round(inp.soc_pct, 1) if i == 0 else plan_q[i - 1][2]})
     if plan_q:
         plan_bands.append({"time": (series[-1][0] + timedelta(minutes=15)).isoformat(),
                            **{n: 0 for n in ACTIONS.values()}, "soc": plan_q[-1][2]})
