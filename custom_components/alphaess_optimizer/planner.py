@@ -138,6 +138,18 @@ def make_plan(inp: PlanInput) -> dict:
     plan_q = [[series[i][0].isoformat(), ACTIONS[acts[i]], round(100 * plan["soc"][i] / cap, 1),
                round(buy[i], 4)] for i in range(len(series))]
 
+    # The same plan as numbers, one point per change of action, for charts without JavaScript
+    # (e.g. a step graph): 0/1 per action and the SoC at the end of that quarter. The last point
+    # marks the end of the horizon with everything at 0.
+    plan_bands = []
+    for i, q in enumerate(plan_q):
+        if i == 0 or q[1] != plan_q[i - 1][1]:
+            plan_bands.append({"time": q[0], **{n: int(q[1] == n) for n in ACTIONS.values()},
+                               "soc": q[2]})
+    if plan_q:
+        plan_bands.append({"time": (series[-1][0] + timedelta(minutes=15)).isoformat(),
+                           **{n: 0 for n in ACTIONS.values()}, "soc": plan_q[-1][2]})
+
     return {
         "action": ACTIONS[a0],
         "reason": reason,
@@ -164,6 +176,7 @@ def make_plan(inp: PlanInput) -> dict:
         "dp_runs": plan["dp_runs"],
         "plan": blocks[:24],
         "plan_quarters": plan_q,
+        "plan_bands": plan_bands,
         "next": next_moments(plan_q),
         **inp.extra,
     }

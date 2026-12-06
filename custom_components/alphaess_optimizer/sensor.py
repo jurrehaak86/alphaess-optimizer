@@ -19,7 +19,7 @@ ACTION_ATTRS = (
     "cycles_today", "cycles_planned_today", "regime", "energy_tax", "wear_eur_kwh",
     "price_now", "sell_price_now", "horizon_until", "tomorrow_known",
     "expected_cost_horizon", "dp_runs", "calc_time_s", "profile", "updated", "plan",
-    "plan_quarters",
+    "plan_quarters", "plan_bands",
 )
 
 
@@ -38,7 +38,7 @@ class ActionSensor(OptimizerEntity, SensorEntity):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ACTION_OPTIONS
-    _unrecorded_attributes = frozenset({"plan", "plan_quarters", "reason"})
+    _unrecorded_attributes = frozenset({"plan", "plan_quarters", "plan_bands", "reason"})
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "action")

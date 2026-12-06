@@ -325,6 +325,7 @@ The Action sensor carries the whole plan in its attributes:
 | `reason` | One line explaining the current choice. |
 | `plan` | The plan in blocks: from, to, action, SoC at the end. |
 | `plan_quarters` | Every quarter hour: start, action, expected SoC, price. Handy for charts. |
+| `plan_bands` | One point per change of action: `time`, `charge`/`discharge`/`hold`/`balance` as 0 or 1, `soc`. The last point closes the horizon. For charts that read attribute arrays without JavaScript, e.g. a step graph with `data_value_expression: charge * 100`. |
 | `reserve_pct`, `ceiling_pct` | The reserve and ceiling the plan used. |
 | `cycles_today`, `cycles_planned_today` | Cycles done and planned today. |
 | `price_now`, `sell_price_now` | Purchase and feed-in price of this quarter. |

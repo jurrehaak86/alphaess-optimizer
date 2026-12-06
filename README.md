@@ -167,7 +167,7 @@ Everything except the inverter can be changed later under *Configure*.
 
 | Entity | |
 |---|---|
-| `sensor.…_action` | `charge` / `discharge` / `balance` / `hold`. Attributes: reason, plan in blocks, `plan_quarters` (start, action, SoC, price), reserve, cycles, cost, `charge_power_kw` (the charging power the plan uses) |
+| `sensor.…_action` | `charge` / `discharge` / `balance` / `hold`. Attributes: reason, plan in blocks, `plan_quarters` (start, action, SoC, price), `plan_bands` (0/1 per action at each change, for charts without JavaScript), reserve, cycles, cost, `charge_power_kw` (the charging power the plan uses) |
 | `sensor.…_next_charge` / `_next_discharge` / `_next_hold` | Next block as text, e.g. `tomorrow 06:00–06:30 · 55%` |
 | `sensor.…_reserve`, `sensor.…_charge_ceiling` | Diagnostics |
 | `number.…_aggressiveness` | 1 = only own consumption, 5 = default, 10 = free trading |
